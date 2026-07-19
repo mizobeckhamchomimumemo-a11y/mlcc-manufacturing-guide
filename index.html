@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLCC製造工程 - 作業内容・設備メーカー・課題</title>
+<style>
+  :root{
+    --bg:#faf9f6; --card:#ffffff; --border:#e3e1d9; --text:#2c2c2a; --text-sub:#5f5e5a; --text-muted:#888780;
+    --teal-bg:#e1f5ee; --teal-text:#085041;
+    --amber-bg:#faeeda; --amber-text:#633806; --amber-border:#ef9f27;
+    --red-bg:#fcebeb; --red-text:#501313;
+  }
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--text); margin:0; padding:32px 16px 64px;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:640px; margin:0 auto}
+  h1{font-size:20px; font-weight:600; margin:0 0 4px}
+  .subtitle{font-size:13px; color:var(--text-sub); margin:0 0 20px}
+  .hero{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px}
+  .hero-caption{font-size:12.5px; color:var(--text-sub); text-align:center; margin-top:10px}
+  .legend{font-size:12px; color:var(--text-muted); display:flex; gap:18px; margin-bottom:18px; flex-wrap:wrap}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .dot{width:8px; height:8px; border-radius:50%; display:inline-block}
+  .step{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:8px}
+  .step-head{display:flex; align-items:center; gap:14px; margin-bottom:12px}
+  .step-icon{width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0}
+  .step-num-label{font-size:11px; font-weight:600; color:var(--text-muted); letter-spacing:.04em; margin-bottom:2px}
+  .step-title{font-size:15px; font-weight:600}
+  .label{font-size:11px; font-weight:600; color:var(--text-muted); margin-bottom:4px; letter-spacing:.02em}
+  .work-list{margin:0 0 12px; padding-left:18px; font-size:13.5px; color:var(--text-sub)}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
+  .chip{background:var(--teal-bg); color:var(--teal-text); font-size:12px; padding:3px 10px; border-radius:20px; text-decoration:none; display:inline-block}
+  a.chip{cursor:pointer}
+  a.chip:hover{background:#9fe1cb}
+  .issue{background:var(--amber-bg); border-radius:8px; padding:9px 12px; font-size:13px; color:var(--amber-text)}
+  .issue b{color:var(--amber-text)}
+  .connector{text-align:center; color:var(--text-muted); font-size:16px; margin:2px 0}
+  .cross{background:var(--red-bg); border-radius:12px; padding:18px 20px; margin-top:18px}
+  .cross-title{font-size:15px; font-weight:600; color:var(--red-text); margin-bottom:10px}
+  .cross ul{margin:0; padding-left:18px; font-size:13.5px; color:var(--text)}
+  .cross li{margin-bottom:6px}
+  footer{text-align:center; font-size:11px; color:var(--text-muted); margin-top:24px}
+</style>
+</head>
+<body>
+<div id="loginOverlay" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:32px 28px;max-width:340px;width:100%;text-align:center">
+    <div style="font-size:16px;font-weight:600;margin-bottom:6px;color:var(--text)">閲覧にはパスワードが必要です</div>
+    <div style="font-size:13px;color:var(--text-sub);margin-bottom:20px">MLCC製造工程・シェア資料</div>
+    <div style="position:relative;margin-bottom:10px">
+      <input type="password" id="pwInput" placeholder="パスワード" autocomplete="off" style="width:100%;padding:10px 40px 10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;box-sizing:border-box;background:var(--bg);color:var(--text)">
+      <button type="button" id="pwToggle" aria-label="パスワードを表示" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;color:var(--text-sub)">
+        <svg id="eyeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+    <button id="pwSubmit" style="width:100%;padding:10px;border-radius:8px;border:none;background:#0f6e56;color:#fff;font-size:14px;font-weight:600;cursor:pointer">開く</button>
+    <div id="pwError" style="color:#a32d2d;font-size:12px;margin-top:10px;min-height:16px"></div>
+  </div>
+</div>
+<div class="wrap" id="mainContent" style="display:none">
+  <h1>MLCC(積層セラミックコンデンサ)製造工程</h1>
+  <p class="subtitle">作業内容・設備メーカー例・工程ごとの課題</p>
+
+  <div class="hero">
+    <svg viewBox="0 0 300 120" width="100%" height="120" style="display:block">
+      <rect x="70" y="20" width="160" height="80" fill="#f3e9d8" stroke="#c9853a" stroke-width="1.5"/>
+      <rect x="50" y="16" width="26" height="88" rx="4" fill="#a8a8a0" stroke="#7a7a72" stroke-width="1.5"/>
+      <rect x="224" y="16" width="26" height="88" rx="4" fill="#a8a8a0" stroke="#7a7a72" stroke-width="1.5"/>
+      <line x1="76" y1="32" x2="205" y2="32" stroke="#5f5e5a" stroke-width="3"/>
+      <line x1="95" y1="46" x2="224" y2="46" stroke="#5f5e5a" stroke-width="3"/>
+      <line x1="76" y1="60" x2="205" y2="60" stroke="#5f5e5a" stroke-width="3"/>
+      <line x1="95" y1="74" x2="224" y2="74" stroke="#5f5e5a" stroke-width="3"/>
+      <line x1="76" y1="88" x2="205" y2="88" stroke="#5f5e5a" stroke-width="3"/>
+    </svg>
+    <div class="hero-caption">MLCC内部構造(断面イメージ):セラミック誘電体(ベージュ)の間に内部電極(グレー)が交互に積層され、左右の外部電極(端子・グレー)につながる</div>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:#0f6e56"></span>設備メーカー例</span>
+    <span><span class="dot" style="background:var(--amber-border)"></span>工程上の主な課題</span>
+  </div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#e1f5ee">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <line x1="36" y1="12" x2="36" y2="46" stroke="#0f6e56" stroke-width="3" stroke-linecap="round"/>
+          <line x1="16" y1="22" x2="56" y2="22" stroke="#0f6e56" stroke-width="3" stroke-linecap="round"/>
+          <path d="M10 22 Q16 34 22 22" fill="none" stroke="#0f6e56" stroke-width="2"/>
+          <path d="M50 22 Q56 34 62 22" fill="none" stroke="#0f6e56" stroke-width="2"/>
+          <line x1="18" y1="50" x2="54" y2="50" stroke="#0f6e56" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="52" cy="14" r="1.6" fill="#0f6e56"/>
+          <circle cx="56" cy="12" r="1.6" fill="#0f6e56"/>
+          <circle cx="49" cy="10" r="1.6" fill="#0f6e56"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 01</div><div class="step-title">原料調合・秤量</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>チタン酸バリウム(BaTiO3)を主原料に、副成分・バインダー樹脂・溶剤を精密配合</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.taiheiyo-kikou.com/" target="_blank" rel="noopener noreferrer">大平洋機工</a><a class="chip" href="https://www.dalton.co.jp/" target="_blank" rel="noopener noreferrer">ダルトン</a></div>
+    <div class="issue"><b>課題:</b> 微粒子原料の均一分散、副成分(レアアース系)の供給安定性</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#e1f5ee">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="12" y="22" width="48" height="30" rx="15" fill="none" stroke="#0f6e56" stroke-width="2"/>
+          <circle cx="26" cy="34" r="3" fill="#0f6e56"/>
+          <circle cx="38" cy="40" r="3" fill="#0f6e56"/>
+          <circle cx="48" cy="32" r="3" fill="#0f6e56"/>
+          <circle cx="34" cy="26" r="2.2" fill="#0f6e56"/>
+          <path d="M52 16 A18 18 0 0 1 60 26" fill="none" stroke="#0f6e56" stroke-width="2"/>
+          <path d="M58 22 L60 26 L63 21" fill="none" stroke="#0f6e56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 02</div><div class="step-title">スラリー調製(ボールミル混合)</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>原料を溶剤・バインダーと共に長時間混合し、均一なスラリーを作製</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://ashizawa.com/" target="_blank" rel="noopener noreferrer">アシザワ・ファインテック</a><a class="chip" href="https://www.primix.jp/" target="_blank" rel="noopener noreferrer">プライミクス</a></div>
+    <div class="issue"><b>課題:</b> ビーズ摩耗による不純物混入、分散の再現性確保</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#e1f5ee">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <circle cx="20" cy="42" r="10" fill="none" stroke="#0f6e56" stroke-width="2"/>
+          <circle cx="20" cy="42" r="3" fill="#0f6e56"/>
+          <line x1="28" y1="28" x2="48" y2="22" stroke="#0f6e56" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="30" y="46" width="30" height="4" rx="2" fill="#0f6e56"/>
+          <rect x="30" y="52" width="30" height="2" rx="1" fill="#9fe1cb"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 03</div><div class="step-title">シート成形(テープキャスティング)</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>PETフィルム上にスラリーを薄膜塗工し乾燥、グリーンシート化</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.hirano-tec.co.jp/" target="_blank" rel="noopener noreferrer">ヒラノテクシード</a><a class="chip" href="https://www.technosmart.co.jp/" target="_blank" rel="noopener noreferrer">テクノスマート</a><a class="chip" href="https://pacific-technology.co.jp/" target="_blank" rel="noopener noreferrer">太平洋テック</a></div>
+    <div class="issue"><b>課題:</b> 1μm以下の極薄化に伴うピンホール、厚み均一性の確保</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#e8eaf3">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="14" y="24" width="44" height="26" rx="3" fill="none" stroke="#3d4a78" stroke-width="2"/>
+          <line x1="14" y1="32" x2="58" y2="32" stroke="#3d4a78" stroke-width="1.5"/>
+          <line x1="14" y1="40" x2="58" y2="40" stroke="#3d4a78" stroke-width="1.5"/>
+          <line x1="22" y1="14" x2="42" y2="20" stroke="#3d4a78" stroke-width="3" stroke-linecap="round"/>
+          <rect x="18" y="10" width="8" height="6" rx="2" fill="#3d4a78"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 04</div><div class="step-title">内部電極印刷</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>Ni系導電ペーストをスクリーン印刷でグリーンシート上に形成</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.e-microtec.co.jp/" target="_blank" rel="noopener noreferrer">マイクロ・テック</a><a class="chip" href="https://www.sakurai-gs.co.jp/" target="_blank" rel="noopener noreferrer">桜井グラフィックシステムズ</a></div>
+    <div class="issue"><b>課題:</b> 薄膜印刷時の電極断線リスク、貴金属使用量とコスト削減</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#e8eaf3">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="18" y="20" width="36" height="4" rx="1" fill="#3d4a78"/>
+          <rect x="18" y="27" width="36" height="4" rx="1" fill="#7f8bb5"/>
+          <rect x="18" y="34" width="36" height="4" rx="1" fill="#3d4a78"/>
+          <rect x="18" y="41" width="36" height="4" rx="1" fill="#7f8bb5"/>
+          <line x1="36" y1="8" x2="36" y2="17" stroke="#3d4a78" stroke-width="2" stroke-linecap="round"/>
+          <path d="M31 13 L36 18 L41 13" fill="none" stroke="#3d4a78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="36" y1="58" x2="36" y2="49" stroke="#3d4a78" stroke-width="2" stroke-linecap="round"/>
+          <path d="M31 53 L36 48 L41 53" fill="none" stroke="#3d4a78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 05</div><div class="step-title">積層・圧着</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>印刷済みシートを数百〜千数百層積層し、静水圧プレスで圧着</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.yodogawa.co.jp/" target="_blank" rel="noopener noreferrer">淀川ヒューテック</a><a class="chip" href="https://www.kiw.co.jp/" target="_blank" rel="noopener noreferrer">北川鉄工所</a></div>
+    <div class="issue"><b>課題:</b> 多層化(1000層超)に伴う積層位置ズレ、層間密着性の確保</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#e8eaf3">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="16" y="18" width="40" height="30" rx="2" fill="none" stroke="#3d4a78" stroke-width="2"/>
+          <line x1="30" y1="18" x2="30" y2="48" stroke="#3d4a78" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="43" y1="18" x2="43" y2="48" stroke="#3d4a78" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="16" y1="33" x2="56" y2="33" stroke="#3d4a78" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="46" y1="10" x2="58" y2="22" stroke="#3d4a78" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 06</div><div class="step-title">切断(チップ化)</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>積層ブロックを個々のチップサイズ(0402〜01005等)に精密切断</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.disco.co.jp/" target="_blank" rel="noopener noreferrer">ディスコ(DISCO)</a></div>
+    <div class="issue"><b>課題:</b> 超小型サイズの寸法精度、切断面のバリ・欠け</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#faeeda">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="18" y="26" width="36" height="26" rx="3" fill="none" stroke="#b3690c" stroke-width="2"/>
+          <path d="M22 22 Q25 16 22 10" fill="none" stroke="#d84f2a" stroke-width="2" stroke-linecap="round"/>
+          <path d="M32 22 Q35 14 32 8" fill="none" stroke="#d84f2a" stroke-width="2" stroke-linecap="round"/>
+          <path d="M42 22 Q45 16 42 10" fill="none" stroke="#d84f2a" stroke-width="2" stroke-linecap="round"/>
+          <path d="M28 46 L32 38 L36 46 Z" fill="#d84f2a"/>
+          <path d="M36 46 L40 36 L44 46 Z" fill="#d84f2a"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 07</div><div class="step-title">脱脂・焼成</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>有機バインダー除去後、約1200℃で焼成しNi電極と同時焼結</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://thermos.jtekt.co.jp/" target="_blank" rel="noopener noreferrer">ジェイテクトサーモシステム(旧 光洋サーモシステム)</a><a class="chip" href="https://www.noritake.co.jp/" target="_blank" rel="noopener noreferrer">ノリタケカンパニーリミテド</a><a class="chip" href="https://www.ngk.co.jp/" target="_blank" rel="noopener noreferrer">日本ガイシ</a></div>
+    <div class="issue"><b>課題:</b> セラミックと金属電極の収縮率差によるクラック・デラミネーション、焼成雰囲気制御</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#faeeda">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="12" y="22" width="48" height="30" rx="15" fill="none" stroke="#b3690c" stroke-width="2"/>
+          <rect x="24" y="32" width="6" height="6" rx="1" fill="#b3690c" transform="rotate(15 27 35)"/>
+          <rect x="36" y="36" width="6" height="6" rx="1" fill="#b3690c" transform="rotate(-10 39 39)"/>
+          <rect x="46" y="30" width="6" height="6" rx="1" fill="#b3690c" transform="rotate(25 49 33)"/>
+          <path d="M52 16 A18 18 0 0 1 60 26" fill="none" stroke="#b3690c" stroke-width="2"/>
+          <path d="M58 22 L60 26 L63 21" fill="none" stroke="#b3690c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 08</div><div class="step-title">バレル研磨</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>チップ端面を研磨し、内部電極の端部を露出させる</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.tipton.co.jp/" target="_blank" rel="noopener noreferrer">チップトン</a></div>
+    <div class="issue"><b>課題:</b> 過研磨によるチップ強度低下、研磨バラつき</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#faeeda">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="14" y="30" width="44" height="20" rx="4" fill="none" stroke="#b3690c" stroke-width="2"/>
+          <path d="M14 38 Q22 34 30 38 T46 38 T58 38" fill="none" stroke="#b3690c" stroke-width="1.5"/>
+          <circle cx="24" cy="20" r="2" fill="#b3690c"/>
+          <circle cx="34" cy="14" r="1.6" fill="#b3690c"/>
+          <circle cx="44" cy="22" r="1.8" fill="#b3690c"/>
+          <circle cx="30" cy="24" r="1.2" fill="#b3690c"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 09</div><div class="step-title">洗浄</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>バレル研磨後に残ったメディア粉・油分を超音波洗浄や水洗で除去し、乾燥させる</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.kaijo.co.jp/" target="_blank" rel="noopener noreferrer">カイジョー</a><a class="chip" href="https://www.honda-el.co.jp/" target="_blank" rel="noopener noreferrer">本多電子</a></div>
+    <div class="issue"><b>課題:</b> 微小チップの洗浄ムラ・乾燥不足、洗浄廃液の処理負荷</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#faeeda">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="16" y="28" width="40" height="18" rx="3" fill="none" stroke="#b3690c" stroke-width="1.5"/>
+          <rect x="16" y="28" width="8" height="18" rx="3" fill="#b3690c"/>
+          <rect x="48" y="28" width="8" height="18" rx="3" fill="#b3690c"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 10</div><div class="step-title">外部電極形成</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>Cu系ペーストをチップ端面に塗布・焼付けし外部電極を形成</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.e-microtec.co.jp/" target="_blank" rel="noopener noreferrer">マイクロ・テック</a></div>
+    <div class="issue"><b>課題:</b> 電極膜厚の均一性、内部電極との接続信頼性</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#faeeda">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="14" y="26" width="44" height="24" rx="3" fill="none" stroke="#b3690c" stroke-width="2"/>
+          <path d="M14 34 Q22 30 30 34 T46 34 T58 34" fill="none" stroke="#b3690c" stroke-width="1.5"/>
+          <rect x="30" y="38" width="12" height="7" rx="1.5" fill="#b3690c"/>
+          <circle cx="22" cy="42" r="1.4" fill="#b3690c"/>
+          <circle cx="50" cy="40" r="1.4" fill="#b3690c"/>
+          <circle cx="46" cy="45" r="1" fill="#b3690c"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 11</div><div class="step-title">めっき</div></div>
+    </div>
+
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>バレルめっきでNi(耐熱)→Sn(はんだ付け性)の順に被膜形成</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.yamamoto-ms.co.jp/" target="_blank" rel="noopener noreferrer">山本鍍金試験器</a><a class="chip" href="https://www.yuken-ind.co.jp/" target="_blank" rel="noopener noreferrer">ユケン工業</a><a class="chip" href="https://www.uyemura.co.jp/" target="_blank" rel="noopener noreferrer">上村工業</a></div>
+    <div class="issue"><b>課題:</b> 水素脆化リスク、排水処理など環境規制対応</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#f1efe8">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <circle cx="30" cy="30" r="14" fill="none" stroke="#6b6a63" stroke-width="2.5"/>
+          <line x1="40" y1="40" x2="54" y2="54" stroke="#6b6a63" stroke-width="3" stroke-linecap="round"/>
+          <path d="M24 30 L28 34 L36 24" fill="none" stroke="#6b6a63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 12</div><div class="step-title">検査・測定</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>静電容量・絶縁抵抗・耐電圧の電気検査と、外観・X線検査</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.hioki.co.jp/" target="_blank" rel="noopener noreferrer">日置電機(Hioki)</a><a class="chip" href="https://www.keyence.co.jp/" target="_blank" rel="noopener noreferrer">キーエンス</a><a class="chip" href="https://www.hamamatsu.com/jp/ja.html" target="_blank" rel="noopener noreferrer">浜松ホトニクス</a></div>
+    <div class="issue"><b>課題:</b> 内部欠陥(デラミネーション等)は外観検出が困難、高速化との両立</div>
+  </div>
+  <div class="connector">&#8595;</div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-icon" style="background:#f1efe8">
+        <svg viewBox="0 0 72 72" width="40" height="40">
+          <rect x="10" y="34" width="52" height="10" rx="2" fill="none" stroke="#6b6a63" stroke-width="1.5"/>
+          <rect x="16" y="36" width="6" height="6" rx="1" fill="#6b6a63"/>
+          <rect x="28" y="36" width="6" height="6" rx="1" fill="#6b6a63"/>
+          <rect x="40" y="36" width="6" height="6" rx="1" fill="#6b6a63"/>
+          <rect x="52" y="36" width="6" height="6" rx="1" fill="#6b6a63"/>
+        </svg>
+      </div>
+      <div><div class="step-num-label">STEP 13</div><div class="step-title">テーピング・梱包</div></div>
+    </div>
+    <div class="label">作業内容</div>
+    <ul class="work-list"><li>検査合格品をエンボスキャリアテープに収納し出荷梱包</li></ul>
+    <div class="label">設備メーカー例</div>
+    <div class="chips"><a class="chip" href="https://www.mitsuihightec.com/" target="_blank" rel="noopener noreferrer">三井ハイテック</a></div>
+    <div class="issue"><b>課題:</b> 微小チップの静電気・落下対策、自動実装ラインとの互換性</div>
+  </div>
+
+  <div class="cross">
+    <div class="cross-title">工程横断の共通課題</div>
+    <ul>
+      <li>材料サプライチェーンリスク(レアアース・Pd/Ag等貴金属の価格変動と供給不安)</li>
+      <li>小型化と高容量化の両立(誘電体層のさらなる薄層化には物理的限界が接近)</li>
+      <li>環境規制対応(RoHS、鉛フリー化、排水・排ガス処理コスト増)</li>
+      <li>熟練技術者不足と工程の自動化・スマート化(IoT/AI画像検査の導入)</li>
+      <li>焼成工程の省エネ化・カーボンニュートラル対応</li>
+    </ul>
+  </div>
+
+  <div class="hero" style="margin-top:24px">
+    <h2 style="font-size:16px;font-weight:600;margin:0 0 16px">MLCCメーカーの世界シェア(国内外)</h2>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+      <svg viewBox="0 0 300 300" width="220" height="220" style="flex-shrink:0">
+        <path d="M150,150 L150,30 A120,120 0 0,1 220.54,247.08 Z" fill="#185FA5"/>
+        <path d="M150,150 L220.54,247.08 A120,120 0 0,1 165.04,269.05 Z" fill="#378ADD"/>
+        <path d="M150,150 L165.04,269.05 A120,120 0 0,1 112.92,264.13 Z" fill="#85B7EB"/>
+        <path d="M150,150 L112.92,264.13 A120,120 0 0,1 92.18,255.16 Z" fill="#B5D4F4"/>
+        <path d="M150,150 L92.18,255.16 A120,120 0 0,1 30.24,142.46 Z" fill="#D85A30"/>
+        <path d="M150,150 L30.24,142.46 A120,120 0 0,1 41.42,98.90 Z" fill="#BA7517"/>
+        <path d="M150,150 L41.42,98.90 A120,120 0 0,1 52.92,79.46 Z" fill="#EF9F27"/>
+        <path d="M150,150 L52.92,79.46 A120,120 0 0,1 112.92,35.87 Z" fill="#639922"/>
+        <path d="M150,150 L112.92,35.87 A120,120 0 0,1 150,30 Z" fill="#888780"/>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:220px">
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:#185FA5;flex-shrink:0"></span><span style="color:var(--text)">村田製作所(日本)</span><span style="color:var(--text-muted);margin-left:auto">40%</span></span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:#378ADD;flex-shrink:0"></span><span style="color:var(--text)">TDK(日本)</span><span style="color:var(--text-muted);margin-left:auto">8%</span></span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:#85B7EB;flex-shrink:0"></span><span style="color:var(--text)">太陽誘電(日本)</span><span style="color:var(--text-muted);margin-left:auto">7%</span></span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:#B5D4F4;flex-shrink:0"></span><span style="color:var(--text)">京セラ(日本)</span><span style="color:var(--text-muted);margin-left:auto">3%</span></span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:#D85A30;flex-shrink:0"></span><span style="color:var(--text)">サムスン電機(韓国)</span><span style="color:var(--text-muted);margin-left:auto">18%</span></span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:#BA7517;flex-shrink:0"></span><span style="color:var(--text)">Yageo(台湾)</span><span style="color:var(--text-muted);margin-left:auto">6%</span></span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:#EF9F27;flex-shrink:0"></span><span style="color:var(--text)">Walsin(台湾)</span><span style="color:var(--text-muted);margin-left:auto">3%</span></span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:#639922;flex-shrink:0"></span><span style="color:var(--text)">中国メーカー計</span><span style="color:var(--text-muted);margin-left:auto">10%</span></span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:#888780;flex-shrink:0"></span><span style="color:var(--text)">その他</span><span style="color:var(--text-muted);margin-left:auto">5%</span></span>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px">日本メーカー計 約58% / 海外メーカー計 約42%(2025〜2026年頃の複数業界レポートに基づく概算値。市場動向により変動します)</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:13px;font-weight:600;color:var(--text)">村田製作所</div><div style="font-size:12px;color:var(--text-sub);margin-top:4px">世界最大手。超小型・高容量品(0402/01005等)と車載・産業向けの垂直統合生産に強み</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:13px;font-weight:600;color:var(--text)">TDK</div><div style="font-size:12px;color:var(--text-sub);margin-top:4px">車載・産業向けが主力。EMI除去部品との組合せ提案や中国拠点拡大に注力</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:13px;font-weight:600;color:var(--text)">太陽誘電</div><div style="font-size:12px;color:var(--text-sub);margin-top:4px">高容量・高信頼性品が中心。車載・産業向け需要の伸びで近年株価が急伸</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:13px;font-weight:600;color:var(--text)">京セラ(AVX含む)</div><div style="font-size:12px;color:var(--text-sub);margin-top:4px">組込み型MLCCなど特殊・高信頼性のニッチ品に強み</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:13px;font-weight:600;color:var(--text)">サムスン電機</div><div style="font-size:12px;color:var(--text-sub);margin-top:4px">AIサーバー向け高容量品や800V級車載品で急伸、村田に迫る勢い</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:13px;font-weight:600;color:var(--text)">Yageo(台湾)</div><div style="font-size:12px;color:var(--text-sub);margin-top:4px">KEMET買収で高付加価値化。汎用品から車載・産業・航空向けへシフト中</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:13px;font-weight:600;color:var(--text)">Walsin(台湾)</div><div style="font-size:12px;color:var(--text-sub);margin-top:4px">超低ESL品などニッチ分野に特化</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:13px;font-weight:600;color:var(--text)">中国メーカー(風華高科・三環集団等)</div><div style="font-size:12px;color:var(--text-sub);margin-top:4px">汎用品中心にコスト競争力で急拡大、近年シェアが上昇傾向</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px"><div style="font-size:13px;font-weight:600;color:var(--text)">その他(Vishay等)</div><div style="font-size:12px;color:var(--text-sub);margin-top:4px">欧米系や専門メーカーが特殊用途向けを供給</div></div>
+    </div>
+  </div>
+
+  <footer>MLCC製造工程まとめ・Claude作成</footer>
+</div>
+<script>
+(function(){
+  var correctPassword = "AKIMAHEN";
+  var overlay = document.getElementById('loginOverlay');
+  var main = document.getElementById('mainContent');
+  var input = document.getElementById('pwInput');
+  var button = document.getElementById('pwSubmit');
+  var error = document.getElementById('pwError');
+  var toggle = document.getElementById('pwToggle');
+  var eyeIcon = document.getElementById('eyeIcon');
+  var showing = false;
+
+  toggle.addEventListener('click', function(){
+    showing = !showing;
+    input.type = showing ? 'text' : 'password';
+    eyeIcon.innerHTML = showing
+      ? '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-6.06M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-2.44 3.34M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+      : '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>';
+    toggle.setAttribute('aria-label', showing ? 'パスワードを隠す' : 'パスワードを表示');
+    input.focus();
+  });
+
+  function unlock(){
+    overlay.style.display = 'none';
+    main.style.display = 'block';
+    try{ sessionStorage.setItem('mlcc_doc_ok', '1'); }catch(e){}
+  }
+
+  function tryLogin(){
+    if(input.value === correctPassword){
+      unlock();
+    } else {
+      error.textContent = 'パスワードが違います';
+      input.value = '';
+      input.focus();
+    }
+  }
+
+  button.addEventListener('click', tryLogin);
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ tryLogin(); }
+  });
+
+  try{
+    if(sessionStorage.getItem('mlcc_doc_ok') === '1'){ unlock(); }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
